@@ -1,0 +1,186 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Lyfted - Sand & Steel Design System */
+
+@layer base {
+  :root {
+    /* Sand Yellow Base */
+    --background: 48 96% 89%;         /* #f7f3e9 - Warm sand */
+    --foreground: 25 25% 15%;         /* #3a3529 - Dark brown */
+
+    --card: 48 96% 92%;               /* #faf7ee - Lighter sand */
+    --card-foreground: 25 25% 15%;    
+
+    --popover: 48 96% 92%;
+    --popover-foreground: 25 25% 15%;
+
+    /* Steel Blue - Primary Accent */
+    --primary: 200 98% 39%;           /* #0284c7 - Steel blue */
+    --primary-foreground: 48 96% 96%; /* #fefcf7 - Light sand */
+    --primary-glow: 200 100% 60%;
+    --primary-dark: 200 100% 25%;
+
+    /* Rust Orange - Secondary Accent */
+    --secondary: 20 90% 48%;          /* #d97706 - Rust orange */
+    --secondary-foreground: 48 96% 96%;
+    --secondary-glow: 20 100% 65%;
+    --secondary-dark: 20 100% 35%;
+
+    /* Sage Green - Accent */
+    --accent: 80 30% 50%;             /* #7c8471 - Sage green */
+    --accent-foreground: 48 96% 96%;
+    --accent-glow: 80 40% 65%;
+    --accent-dark: 80 40% 35%;
+
+    --muted: 48 50% 85%;              /* #e8e1d3 - Muted sand */
+    --muted-foreground: 25 20% 45%;   /* #6b6558 - Medium brown */
+
+    --destructive: 0 84% 60%;         /* #ef4444 - Red */
+    --destructive-foreground: 48 96% 96%;
+
+    --border: 48 30% 82%;             /* #ddd4c7 - Sand border */
+    --input: 48 50% 88%;              /* #ede6d8 - Sand input */
+    --ring: 200 98% 39%;              /* Steel blue ring */
+
+    --radius: 0.75rem;
+
+    --sidebar-background: 48 96% 89%;
+    --sidebar-foreground: 25 25% 15%;
+    --sidebar-primary: 200 98% 39%;
+    --sidebar-primary-foreground: 48 96% 96%;
+    --sidebar-accent: 48 50% 85%;
+    --sidebar-accent-foreground: 25 25% 15%;
+    --sidebar-border: 48 30% 82%;
+    --sidebar-ring: 200 98% 39%;
+
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(200 98% 39%) 0%, hsl(200 100% 60%) 100%);
+    --gradient-secondary: linear-gradient(135deg, hsl(20 90% 48%) 0%, hsl(20 100% 65%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(80 30% 50%) 0%, hsl(80 40% 65%) 100%);
+
+    /* Shadows */
+    --shadow-primary: 0 8px 25px -8px hsl(200 98% 39% / 0.3);
+    --shadow-secondary: 0 8px 25px -8px hsl(20 90% 48% / 0.3);
+    --shadow-accent: 0 8px 25px -8px hsl(80 30% 50% / 0.2);
+    --shadow-card: 0 4px 15px -4px hsl(25 25% 15% / 0.1);
+  }
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: 
+      /* Subtle Grid Pattern */
+      radial-gradient(circle at 1px 1px, hsl(48 30% 82% / 0.4) 1.5px, transparent 0),
+      /* Sand Gradient Base */
+      linear-gradient(135deg, hsl(48 96% 89%) 0%, hsl(48 90% 85%) 100%);
+    background-size: 32px 32px, 100% 100%;
+    background-attachment: fixed;
+    color: hsl(var(--foreground));
+    font-feature-settings: "liga" 1, "calt" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .gradient-primary {
+    background: var(--gradient-primary);
+  }
+
+  .gradient-secondary {
+    background: var(--gradient-secondary);
+  }
+
+  .gradient-accent {
+    background: var(--gradient-accent);
+  }
+
+  .shadow-card {
+    box-shadow: var(--shadow-card);
+  }
+
+  .shadow-primary {
+    box-shadow: var(--shadow-primary);
+  }
+
+  .shadow-secondary {
+    box-shadow: var(--shadow-secondary);
+  }
+
+  .shadow-accent {
+    box-shadow: var(--shadow-accent);
+  }
+}
+
+/* Glass Effect for Cards */
+.glass-card {
+  background: hsla(48, 96%, 92%, 0.8);
+  backdrop-filter: blur(12px);
+  border: 1px solid hsla(48, 30%, 82%, 0.6);
+}
+
+/* Cool Button Styles */
+.btn-lyfted {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-lyfted::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, hsla(255, 255%, 255%, 0.2), transparent);
+  transition: left 0.5s;
+}
+
+.btn-lyfted:hover::before {
+  left: 100%;
+}
+
+.btn-lyfted:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px -8px hsl(var(--primary) / 0.4);
+}
+
+/* Monospace Selection */
+::selection {
+  background: hsl(200 98% 39% / 0.3);
+  color: hsl(var(--foreground));
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(48 50% 85%);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(200 98% 39%);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(200 100% 60%);
+}

@@ -1,0 +1,192 @@
+# SOV Token Launch Security Checklist
+
+## ✅ Pre-Deployment Verification
+
+### Smart Contract Security
+- [ ] All contracts use OpenZeppelin v4.9.6 battle-tested components
+- [ ] ReentrancyGuard applied to all external value-transfer functions
+- [ ] Pausable mechanism implemented for emergency stops
+- [ ] Access control properly configured (creator vs SOV governance)
+- [ ] Custom errors used instead of require strings for gas efficiency
+- [ ] No integer overflow/underflow vulnerabilities (Solidity ^0.8.19)
+
+### Bonding Curve Mathematics
+- [ ] Linear curve formula verified: price = start_price + slope * supply
+- [ ] Cost calculation tested: start_price*n + 0.5*slope*((supply+n)² - supply²)
+- [ ] Sell payout includes 1% anti-arbitrage fee
+- [ ] Maximum supply enforcement works correctly
+- [ ] Price progression matches expected bonding curve
+
+### Fee Distribution Validation
+- [ ] Total fees never exceed 10% (treasury + creator + staking <= 10%)
+- [ ] Fee routing to correct addresses (SOV treasury, creator, staking)
+- [ ] Liquidity percentage calculation: 100% - (all other fees)
+- [ ] Zero-address checks for optional staking contract
+- [ ] Fee distribution events emitted correctly
+
+### Liquidity Management
+- [ ] Minimum 24-hour lock period enforced
+- [ ] Liquidity automatically locked on first purchase
+- [ ] Creator cannot unlock liquidity before timelock expires
+- [ ] Available liquidity calculation excludes locked portion
+- [ ] Unlock mechanism only accessible by creator/owner
+
+## 🧪 Required Test Cases
+
+### Factory Tests
+```bash
+# Run these specific test scenarios
+npx hardhat test --grep "Factory"
+```
+- [ ] Valid launch creation with all parameters
+- [ ] Rejection of fee distribution > 10%
+- [ ] Rejection of lock period < 24 hours
+- [ ] Launch registration and lookup functionality
+- [ ] Creator launch counting
+
+### Bonding Curve Tests
+```bash
+npx hardhat test --grep "Bonding Curve"
+```
+- [ ] Accurate buy cost calculation for various amounts
+- [ ] Sell payout calculation with fee deduction
+- [ ] Maximum supply enforcement
+- [ ] Price progression validation
+- [ ] Supply tracking after buy/sell operations
+
+### Trading Tests
+```bash
+npx hardhat test --grep "trading|buy|sell"
+```
+- [ ] Successful buy with proper fee distribution
+- [ ] Successful sell with liquidity availability check
+- [ ] Insufficient balance rejection
+- [ ] Insufficient allowance rejection  
+- [ ] Trading disabled when paused
+
+### Security Tests
+```bash
+npx hardhat test --grep "security|pause|reentran"
+```
+- [ ] Reentrancy protection on buy/sell functions
+- [ ] Pause/unpause functionality
+- [ ] Owner-only function access control
+- [ ] Liquidity lock period compliance
+- [ ] Emergency stop mechanisms
+
+## 🔍 Manual Verification Commands
+
+### Contract Deployment Verification
+```bash
+# Verify factory deployment
+npx hardhat verify <FACTORY_ADDRESS> <SOV_TREASURY> <SOV_STAKING>
+
+# Create test launch
+npx hardhat run scripts/create-test-launch.js --network <network>
+
+# Verify token contract
+npx hardhat verify <TOKEN_ADDRESS> <constructor_args>
+```
+
+### Bonding Curve Validation
+```javascript
+// Test in Hardhat console
+const token = await ethers.getContractAt("SovBondingCurveToken", "<TOKEN_ADDRESS>");
+
+// Check initial price
+await token.getCurrentPrice(); // Should equal start_price
+
+// Simulate first buy
+await token.simulateBuy(ethers.parseEther("1000"));
+
+// Verify supply limits
+await token.maxSupply(); // Should match launch parameters
+```
+
+### Fee Distribution Check
+```javascript
+// Monitor fee distribution in buy transaction
+const tx = await token.buy(amount);
+const receipt = await tx.wait();
+
+// Check FeesDistributed event
+const event = receipt.events.find(e => e.event === "FeesDistributed");
+console.log("Treasury:", event.args.treasury);
+console.log("Creator:", event.args.creator);  
+console.log("Staking:", event.args.staking);
+```
+
+## 🚨 Critical Security Warnings
+
+### Common Attack Vectors
+- [ ] **Front-running**: Bonding curves are susceptible to MEV attacks
+- [ ] **Liquidity Draining**: Verify locked liquidity calculations
+- [ ] **Fee Manipulation**: Ensure immutable fee percentages
+- [ ] **Ownership Risks**: Creator has significant control powers
+- [ ] **Oracle Independence**: No external price oracle dependencies
+
+### Recommended Safeguards
+- [ ] **Slippage Protection**: Frontend should implement max price checks
+- [ ] **Transaction Limits**: Consider per-transaction buy limits
+- [ ] **Time Delays**: Monitor for unusual trading patterns
+- [ ] **Liquidity Monitoring**: Alert on low available liquidity
+- [ ] **Creator Vetting**: KYC/verification for token creators
+
+## 📊 Performance Benchmarks
+
+### Gas Usage Targets
+- [ ] Factory deployment: < 3,500,000 gas
+- [ ] Token launch creation: < 3,000,000 gas
+- [ ] Buy transaction: < 200,000 gas
+- [ ] Sell transaction: < 180,000 gas
+- [ ] Liquidity unlock: < 100,000 gas
+
+### Load Testing
+- [ ] Multiple concurrent buyers (simulate demand spikes)
+- [ ] Large token purchases (test supply limits)
+- [ ] Rapid buy/sell cycles (test liquidity availability)
+- [ ] Maximum supply approach (verify final tokens)
+
+## 🔐 Production Readiness Checklist
+
+### Final Deployment Steps
+- [ ] All tests passing with 100% success rate
+- [ ] Gas optimization reviewed and acceptable
+- [ ] Fee distribution verified on testnet
+- [ ] Liquidity lock tested with time advancement
+- [ ] Creator and SOV governance permissions verified
+- [ ] Emergency pause mechanism tested
+- [ ] Contract addresses recorded securely
+- [ ] Block explorer verification completed
+
+### Monitoring Setup
+- [ ] Transaction monitoring for launched tokens
+- [ ] Fee collection tracking to treasury
+- [ ] Liquidity lock expiration alerts
+- [ ] Unusual trading pattern detection
+- [ ] Creator behavior monitoring
+
+### Documentation Review
+- [ ] ABI documentation updated
+- [ ] Integration guide completed  
+- [ ] Security considerations documented
+- [ ] Deployment process validated
+- [ ] Emergency procedures defined
+
+## ⚠️ Known Limitations
+
+### Technical Constraints
+- Bonding curve pricing may be manipulated by large holders
+- Creator has significant control over token parameters
+- No built-in governance for parameter changes post-launch
+- Sell pressure may exceed available liquidity during high volatility
+
+### Operational Considerations  
+- SOV treasury address changes require factory upgrade
+- Staking integration requires external contract deployment
+- Liquidity unlock is irreversible once executed
+- Pause mechanism can be misused by malicious creators
+
+---
+
+**CRITICAL**: Complete ALL checklist items before mainnet deployment. Any unchecked item represents a potential security vulnerability or operational risk.

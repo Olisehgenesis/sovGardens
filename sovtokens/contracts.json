@@ -1,0 +1,27 @@
+{
+  "networks": {
+    "celoTestnet": {
+      "chainId": 44787,
+      "name": "Celo Alfajores Testnet",
+      "rpcUrl": "https://alfajores-forno.celo-testnet.org",
+      "explorer": "https://alfajores.celoscan.io",
+      "contracts": {
+        "SovStaking": "0x2880B11bcEBF4DB7Bd5A4eE6aA07d3d04377C9A8",
+        "SovTokenFactory": "",
+        "Celo": "0x471ece3750da237f93b8e339c536989b8978a438"
+      }
+    },
+    "celoMainnet": {
+      "chainId": 42220,
+      "name": "Celo Mainnet",
+      "rpcUrl": "https://forno.celo.org",
+      "explorer": "https://celoscan.io",
+      "contracts": {
+        "SovStaking": "0x6aF1Eb2d6C185a2a77c3d6877Dc9A4663CDfEeE4",
+        "SovTokenFactory": "0x29f79ACcce642827208e9a1d4ea8d98F6D18cB37",
+        "Celo": "0x471ece3750da237f93b8e339c536989b8978a438"
+      }
+    }
+  }
+}
+
